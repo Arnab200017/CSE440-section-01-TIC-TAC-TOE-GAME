@@ -1,6 +1,8 @@
+
 import pytest
 
-from benchmark import benchmark_algorithm
+from benchmark import benchmark_algorithm, calculate_performance
+from game.game_logic import create_board
 
 
 TEST_BOARD = [
@@ -48,7 +50,10 @@ def test_benchmark_rejects_unknown_algorithm():
         )
 
 
-@pytest.mark.parametrize("bad_repetitions", [0, -1, 1.5, True])
+@pytest.mark.parametrize(
+    "bad_repetitions",
+    [0, -1, 1.5, True]
+)
 def test_benchmark_rejects_invalid_repetitions(bad_repetitions):
     with pytest.raises(ValueError):
         benchmark_algorithm(
@@ -57,3 +62,63 @@ def test_benchmark_rejects_invalid_repetitions(bad_repetitions):
             max_depth=2,
             repetitions=bad_repetitions
         )
+
+
+# --------------------------------------------------
+# Additional tests: Performance calculations
+# --------------------------------------------------
+
+def test_calculate_performance():
+    minimax_result = {
+        "nodes_explored": 1000,
+        "average_time_ms": 10.0
+    }
+
+    alpha_result = {
+        "nodes_explored": 250,
+        "average_time_ms": 5.0
+    }
+
+    result = calculate_performance(
+        minimax_result,
+        alpha_result
+    )
+
+    assert result["nodes_saved_percent"] == 75.0
+    assert result["time_saved_percent"] == 50.0
+    assert result["speedup"] == 2.0
+
+
+def test_calculate_performance_without_node_reduction():
+    minimax_result = {
+        "nodes_explored": 100,
+        "average_time_ms": 10.0
+    }
+
+    alpha_result = {
+        "nodes_explored": 100,
+        "average_time_ms": 10.0
+    }
+
+    result = calculate_performance(
+        minimax_result,
+        alpha_result
+    )
+
+    assert result["nodes_saved_percent"] == 0.0
+    assert result["time_saved_percent"] == 0.0
+    assert result["speedup"] == 1.0
+
+
+def test_benchmark_works_with_empty_board():
+    board = create_board()
+
+    result = benchmark_algorithm(
+        board,
+        "alpha_beta",
+        max_depth=3,
+        repetitions=2
+    )
+
+    assert result["move"] in range(9)
+    assert result["nodes_explored"] > 0
