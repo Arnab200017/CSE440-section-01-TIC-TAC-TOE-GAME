@@ -1,15 +1,28 @@
 # Ramisa Testing Report — CSE440 Tic-Tac-Toe
 
 - Date: 2026-12-11
-- Commit: N/A (folder is not a git repository; git steps skipped on instruction)
-- Environment: Windows 11, Chrome (Claude in Chrome), Python 3.14.6, pytest 9.2.0, fresh `.venv`
+- Commit tested: `51d50cb5d72efb8730dac37e9713e575fed5b04f` (`main`, "Merge pull request #12 from Arnab200017/chore/final-submission-layout")
+- Environment: Windows 11, Chrome, Python 3.14.6, pytest 9.2.0, fresh `.venv`
+
+## Which code was tested
+- The first run used a downloaded copy of the project (not a git checkout, so no hash could be read from it).
+- That copy was compared with a fresh clone of `main` at the commit above: all files are identical except line endings (CRLF vs LF).
+- To record an exact hash, pytest and the popup check were re-run from the git checkout of `51d50cb` (`git rev-parse HEAD` = hash above). Results below are from that checkout unless marked.
+- The hash of the commit that adds this report is not the tested code and is not used here.
 
 ## Automated tests
 - Command: `python -m pytest -q` (from `.venv`)
-- Result: **68 passed** in 3.47s, 0 failed
+- Result: **68 passed** in 2.60s, 0 failed (first run on the downloaded copy: 68 passed in 3.47s)
+- Full terminal output: [pytest_output.txt](pytest_output.txt)
+
+```
+$ python -m pytest -q
+....................................................................     [100%]
+68 passed in 2.60s
+```
 
 ## Browser tests (http://127.0.0.1:5000, `python app.py`)
-Driven via real clicks on the page DOM (start button, cells, selects, New Game, Play Again).
+Driven in Chrome via real clicks on the page (start button, cells, selects, New Game, Play Again). Run on the downloaded copy (identical code, see above).
 
 | Test | Result | Observed |
 |---|---|---|
@@ -22,6 +35,11 @@ Driven via real clicks on the page DOM (start button, cells, selects, New Game, 
 | Move after win/draw | PASS | Extra click added no mark |
 | New game after finish | PASS | Play Again / New Game gave empty board, Player 1's turn |
 
-## Notes
-- Right after the win, the result popup still had class `hidden` when checked (~1.2s); the win line and status were already shown. Likely a deliberate animation delay; not verified further.
-- No bugs found. Overall: **PASS**
+## Observations
+- Result popup delay (re-checked with a longer wait, on the checkout of `51d50cb`): after the winning move the popup appeared at **1528 ms**; after the final draw move at **926 ms**. Until then it is hidden while the win line / status draw.
+- This matches the intentional delays in `static/js/script.js` (`setTimeout(showResult, 1500)` for a win, `900` for a draw). It is normal animation, not a bug. My earlier note (popup still hidden at ~1.2 s) was only because I checked before the 1.5 s delay finished.
+- Browser console/terminal errors were not captured. Only Chrome was tested (no Firefox/Safari).
+- No screenshots attached: no test failed, so there is no bug evidence to show.
+
+## Result
+No bugs found. Overall: **PASS**
